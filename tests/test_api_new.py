@@ -40,12 +40,19 @@ class APINewTestCase(AioHTTPTestCase):
     async def get_application(self):
         """Start and Return a mock application."""
 
+        def _close_connection(request: Request) -> web.Response:
+            """Close the connection to simulate a connection error."""
+
+            if request.transport is not None:
+                request.transport.close()
+            return web.Response()
+
         async def _connect_response(request: Request):
             """Check the Test Login Credentials and return login connect or failure."""
             data = await request.post()
 
             if self.error_type == "ClientConnectionError":
-                return None
+                return _close_connection(request)
 
             if (
                 data["username"] == VALID_LOGIN["uname"]
@@ -96,7 +103,7 @@ class APINewTestCase(AioHTTPTestCase):
             response_status = 200
 
             if self.error_type == "ClientConnectionError":
-                return None
+                return _close_connection(request)
 
             if self.error_type == "login" or token != "Bearer bearertoken":
                 response_text = load_fixture("newapi/error_authorization.json")
@@ -127,7 +134,7 @@ class APINewTestCase(AioHTTPTestCase):
             data = request.query
 
             if self.error_type == "ClientConnectionError":
-                return None
+                return _close_connection(request)
 
             module_id = data["moduleId"]
             unit_id = data["deviceId"]
@@ -166,6 +173,7 @@ class APINewTestCase(AioHTTPTestCase):
             variable_value = data["variableValue"]
 
             response_text = load_fixture("newapi/pumpwrite_success.json")
+            assert self.data is not None
             self.data["data"]["varFileData"][unit_id][variable_id] = variable_value
 
             response = web.Response(text=response_text, content_type=content_type)

@@ -4,15 +4,16 @@ import asyncio
 import logging
 import time
 
+from collections.abc import Awaitable
 from datetime import datetime, timedelta
 from hashlib import sha1
 from json.decoder import JSONDecodeError
-from typing import Any
+from typing import Any, Protocol
 from urllib.parse import urljoin, quote_plus
 
 from natsort import natsorted
 
-from aiohttp import ClientSession, ClientConnectionError, ContentTypeError
+from aiohttp import ClientResponse, ClientConnectionError, ContentTypeError
 
 from .const import (
     APP_CLIENTINFO,
@@ -46,6 +47,27 @@ from .exceptions import (
 _LOGGER: logging.Logger = logging.getLogger(__name__)
 
 
+class _HTTPSession(Protocol):
+    """AI Corrected, to support both Test and Production Sessions without Pylance issues."""
+
+    def post(
+        self,
+        path: str,
+        *,
+        data: Any = ...,
+        headers: Any = ...,
+        cookies: Any = ...,
+    ) -> Awaitable[ClientResponse]: ...
+
+    def get(
+        self,
+        path: str,
+        *,
+        params: Any = ...,
+        headers: Any = ...,
+    ) -> Awaitable[ClientResponse]: ...
+
+
 class MasterthermAPI:
     """API Handler for the Mastertherm API."""
 
@@ -53,7 +75,7 @@ class MasterthermAPI:
         self,
         username: str,
         password: str,
-        session: ClientSession,
+        session: _HTTPSession,
         api_version: str,
     ) -> None:
         """Initialise the Mastertherm API Client.
@@ -61,7 +83,7 @@ class MasterthermAPI:
         Args:
             username: The Login Username
             password: The Login Password
-            session: an aiohttp client session
+            session: Client session protocol for ClientSession or TestClient
             api_version: The version of the API, mainly the host
                 "v1"  : Original version, data response in varfile_mt1_config1 or 2
                 "v2"  : New version since 2022 response in varFileData

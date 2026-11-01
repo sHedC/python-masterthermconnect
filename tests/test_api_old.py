@@ -42,13 +42,20 @@ class APITestCase(AioHTTPTestCase):
     async def get_application(self):  # noqa: C901
         """Start and Return a mock application."""
 
+        def _close_connection(request: Request) -> web.Response:
+            """Close the connection to simulate a connection error."""
+
+            if request.transport is not None:
+                request.transport.close()
+            return web.Response()
+
         async def _connect_response(request: Request):
             """Check the Test Login Credentials and return login connect or failure."""
             data = await request.post()
             password = sha1(VALID_LOGIN["upwd"].encode("utf-8")).hexdigest()
 
             if self.error_type == "ClientConnectionError":
-                return None
+                return _close_connection(request)
 
             if data["uname"] == VALID_LOGIN["uname"] and data["upwd"] == password:
                 response_text = load_fixture("login_success.json")
@@ -78,7 +85,7 @@ class APITestCase(AioHTTPTestCase):
             content_type = "application/json"
 
             if self.error_type == "ClientConnectionError":
-                return None
+                return _close_connection(request)
 
             response_text = ""
             if self.error_type.startswith("login"):
@@ -114,7 +121,7 @@ class APITestCase(AioHTTPTestCase):
             last_update_time = data["lastUpdateTime"]
 
             if self.error_type == "ClientConnectionError":
-                return None
+                return _close_connection(request)
 
             response_text = ""
             if self.error_type == "content_error":

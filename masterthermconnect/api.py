@@ -13,7 +13,7 @@ from urllib.parse import urljoin, quote_plus
 
 from natsort import natsorted
 
-from aiohttp import ClientResponse, ClientConnectionError, ContentTypeError
+from aiohttp import ClientResponse, ClientConnectionError, ClientSession, ContentTypeError
 
 from .const import (
     APP_CLIENTINFO,
@@ -47,8 +47,8 @@ from .exceptions import (
 _LOGGER: logging.Logger = logging.getLogger(__name__)
 
 
-class _HTTPSession(Protocol):
-    """AI Corrected, to support both Test and Production Sessions without Pylance issues."""
+class _AsyncHTTPClientSession(Protocol):
+    """Add a Protocol for AioHTTPTestCase to allow for testing without pylance error. AI Assisted."""
 
     def post(
         self,
@@ -57,7 +57,10 @@ class _HTTPSession(Protocol):
         data: Any = ...,
         headers: Any = ...,
         cookies: Any = ...,
-    ) -> Awaitable[ClientResponse]: ...
+    ) -> Awaitable[ClientResponse]:
+        """Post Stub."""
+
+        ...
 
     def get(
         self,
@@ -65,7 +68,9 @@ class _HTTPSession(Protocol):
         *,
         params: Any = ...,
         headers: Any = ...,
-    ) -> Awaitable[ClientResponse]: ...
+    ) -> Awaitable[ClientResponse]:
+        """Get Stub."""
+        ...
 
 
 class MasterthermAPI:
@@ -75,7 +80,7 @@ class MasterthermAPI:
         self,
         username: str,
         password: str,
-        session: _HTTPSession,
+        session: ClientSession | _AsyncHTTPClientSession,
         api_version: str,
     ) -> None:
         """Initialise the Mastertherm API Client.

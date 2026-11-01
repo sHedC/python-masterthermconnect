@@ -118,6 +118,75 @@ def test_set_v1(capsys):
     assert out == "Data after Update: heating_circuits.hc1.ambient_requested = 50.1\n"
 
 
+def test_get_power(capsys):
+    """Test the Get power state."""
+    mockconnect = ConnectionMock(api_version="v1")
+
+    with patch(
+        "masterthermconnect.api.MasterthermAPI.connect",
+        return_value=mockconnect.connect(),
+    ), patch(
+        "masterthermconnect.api.MasterthermAPI.get_device_info",
+        side_effect=mockconnect.get_device_info,
+    ), patch(
+        "masterthermconnect.api.MasterthermAPI.get_device_data",
+        side_effect=mockconnect.get_device_data,
+    ):
+        return_code = MasterthermConnect(
+            [
+                "get",
+                "--user",
+                VALID_LOGIN["uname"],
+                "--password",
+                VALID_LOGIN["upwd"],
+                "data",
+                "1234",
+                "1",
+            ]
+        )
+
+        out , err = capsys.readouterr()
+
+    assert return_code == 0
+    assert err == ""
+    assert '"hp_power_state": true' in out
+
+
+def test_get_reg_all(capsys):
+    """Test the Get power state."""
+    mockconnect = ConnectionMock(api_version="v1")
+
+    with patch(
+        "masterthermconnect.api.MasterthermAPI.connect",
+        return_value=mockconnect.connect(),
+    ), patch(
+        "masterthermconnect.api.MasterthermAPI.get_device_info",
+        side_effect=mockconnect.get_device_info,
+    ), patch(
+        "masterthermconnect.api.MasterthermAPI.get_device_data",
+        side_effect=mockconnect.get_device_data,
+    ):
+        return_code = MasterthermConnect(
+            [
+                "get",
+                "--user",
+                VALID_LOGIN["uname"],
+                "--password",
+                VALID_LOGIN["upwd"],
+                "reg",
+                "1234",
+                "1",
+                "All",
+            ]
+        )
+
+        out , err = capsys.readouterr()
+
+    assert return_code == 0
+    assert err == ""
+    assert out is not None
+
+
 def test_set_power(capsys):
     """Test the Set devices for power state."""
     mockconnect = ConnectionMock(api_version="v1")
@@ -152,9 +221,69 @@ def test_set_power(capsys):
 
         out, err = capsys.readouterr()
 
+        assert return_code == 0
+        assert err == ""
+        assert out == "Data after Update: hp_power_state = False\n"
+
+        return_code = MasterthermConnect(
+            [
+                "set",
+                "--user",
+                VALID_LOGIN["uname"],
+                "--password",
+                VALID_LOGIN["upwd"],
+                "data",
+                "1234",
+                "1",
+                "hp_power_state",
+                "true",
+            ]
+        )
+
+        out, err = capsys.readouterr()
+
+        assert return_code == 0
+        assert err == ""
+        assert out == "Data after Update: hp_power_state = True\n"
+
+
+def test_set_season_mode_set(capsys):
+    """Test the Set devices for power state."""
+    mockconnect = ConnectionMock(api_version="v1")
+
+    with patch(
+        "masterthermconnect.api.MasterthermAPI.connect",
+        return_value=mockconnect.connect(),
+    ), patch(
+        "masterthermconnect.api.MasterthermAPI.get_device_info",
+        side_effect=mockconnect.get_device_info,
+    ), patch(
+        "masterthermconnect.api.MasterthermAPI.get_device_data",
+        side_effect=mockconnect.get_device_data,
+    ), patch(
+        "masterthermconnect.api.MasterthermAPI.set_device_data",
+        side_effect=mockconnect.set_device_data,
+    ):
+        return_code = MasterthermConnect(
+            [
+                "set",
+                "--user",
+                VALID_LOGIN["uname"],
+                "--password",
+                VALID_LOGIN["upwd"],
+                "data",
+                "1234",
+                "1",
+                "season.mode_set",
+                "0",
+            ]
+        )
+
+        out, err = capsys.readouterr()
+
     assert return_code == 0
     assert err == ""
-    assert out == "Data after Update: hp_power_state = False\n"
+    assert out == "Data after Update: season.mode_set = 0\n"
 
 
 def test_set_reg(capsys):

@@ -368,6 +368,8 @@ DEVICE_READ_MAP = {
     "drive_voltage": [float, "I_295"],
     "drive_current": [float, "A_476"],
     "drive_power": [float, "A_477"],  # in kW
+    "heating_capacity": [float, "A_444"],  # in kW
+    "power_input": [float, "A_445"],  # in kW
     "condensing_temp": [float, "A_33"],
     "evaporating_temp": [float, "A_80"],
     "circulation_pump_running": [bool, "D_10"],
